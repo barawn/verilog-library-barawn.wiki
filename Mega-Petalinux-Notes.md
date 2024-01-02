@@ -16,10 +16,10 @@ The syntax for the pinctrl stuff is here:
 
 https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/18842152/ZynqMP+Linux+Pin+Controller+Driver
 
-but you **have to include the header** which is not shown here!
+but you **have to include the header** which is not shown here, or else the DTC will fail to build at apparently random lines with syntax errors.
 
 ```
 #include <dt-bindings/pinctrl/pinctrl-zynqmp.h>
 ```
 
-This is shown in the example of the "xlnx,zynqmp-pinctrl.yaml" file. 
+This is shown in the example of the "xlnx,zynqmp-pinctrl.yaml" file but I haven't seen it elsewhere.
