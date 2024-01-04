@@ -27,3 +27,5 @@ or for a trimmed list generally including the most 'useful' LFSRs:
 https://docs.xilinx.com/v/u/en-US/xapp052
 
 although some of Xilinx's choices aren't the best: 16 bits, for instance, is probably best implemented with (16,5,4,3) which can still be done with 2 SRL16s + 2FFs (srl->ff->ff->srl), and 19 bits using (19,6,2,1) is a poor choice over (19,18,8,7) (srl->ff->srl->ff). The easiest way to identify "easy" LFSRs from the full list is to look for fewest bits + fewest gaps between bits, and then adjacent bits at the end + middle is the easiest to implement.
+
+The reason why this ends up being cheaper is that it requires only a log2(n)-bit counter rather than an n-bit counter. Once you get up into the 20-30 bit range this starts to dramatically win.
