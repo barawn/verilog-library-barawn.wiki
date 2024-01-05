@@ -23,3 +23,39 @@ but you **have to include the header** which is not shown here, or else the DTC 
 ```
 
 This is shown in the example of the "xlnx,zynqmp-pinctrl.yaml" file but I haven't seen it elsewhere.
+
+## SD Card Issues
+
+The SD card controller in the Zynq can be configured in a number of different ways, and the device tree generator doesn't always detect
+them all, which means you have to add properties in the device tree to get it to work.
+
+The key to knowing something's wrong is if the Linux kernel boots, but then cannot load the root filesystem and panics: this is because
+the BootROM and u-boot are okay loading files (since they are always doing simpler SD card accesses) and then when the Linux driver takes
+over, it can't read things because it's not configured properly.
+
+You will see something like:
+```
+[    4.606910] mmcblk0: mmc0:aaaa SC16G 14.8 GiB (ro)
+...
+[    4.765918]  driver: mmcblk
+[    4.772742]   b301          133120 mmcblk0p1 9df87d5f-01
+[    4.772746]
+[    4.779567]   b302         9321816 mmcblk0p2 9df87d5f-02
+```
+indicating that the partition is there, but it's mounted read-only (the 'ro' tag) followed by (hi Google users):
+```
+[    4.650845] VFS: Cannot open root device "mmcblk0p2" or unknown-block(179,2): error -30
+...
+[    4.865296] ---[ end Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(179,2) ]---
+```
+
+The most common things to add are:
+
+```
+&sdhci1 {
+	disable-wp;
+	no-1-8-v;
+};
+```
+
+If the board is capable of running SD cards at 1.8V, only the first line might be needed.
