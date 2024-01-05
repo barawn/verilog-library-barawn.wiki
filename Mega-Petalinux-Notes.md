@@ -59,3 +59,16 @@ The most common things to add are:
 ```
 
 If the board is capable of running SD cards at 1.8V, only the first line might be needed.
+
+# Petalinux New Board To-Do
+
+Because Petalinux hides so much behind BSPs and automatic 'hidden fixes' in Yocto, with a new board it's really hard to figure
+out WTF you're supposed to do. A BSP tutorial that starts out with "use another BSP close to your board to start with" is a great
+chicken-and-the-egg paradox.
+
+So this is basically what you need for starting out with a clean Petalinux project.
+
+1. Create a minimal Vivado project with a block diagram containing the PS and basically nothing else. Configure the PS as needed, with peripherals, pin support, DDR, etc. Build it and export the hardware (with bitstream if you actually need the PL for anything, even for like EMIO)
+2. Create a Petalinux project based on that XSA via ``petalinux-create -t project -n <name> --template zynqMP`` and then ``petalinux-config -p <name> --get-hw-description <path-to-xsa> --silentconfig``. No, you're not done yet, don't try to build it.
+3. Update the system-user.dtsi base device tree and add any platform devices on your board. If you're running Linux it's probably easier to use Linux drivers for I2C devices rather than trying to handle them yourself. Sooo many I2C devices already have kernel drivers. The base system-user.dtsi is in ``project-spec/meta-user/recipes-bsp/device-tree/files/``.
+4. __Actually__ configure stuff by entering the directory (``cd <name>; petalinux-config``). You probably also need to configure the kernel via ``petalinux-config -c kernel`` to make sure you have the drivers for the devices you added in step 3.
