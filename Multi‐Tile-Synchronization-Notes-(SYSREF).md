@@ -16,12 +16,31 @@ You need to use the SYSREF path because the LMK04832 groups outputs by 2, so if 
 clk0/1, 2/3, 4/5, etc. all have to have the same configuration. The SYSREF path allows them to be different.
 
 In addition, the SYSREF path also has a larger divider range than the normal clock path. So, for instance, for the
-HTG-ZRF-HH you can use a 3072 MHz VCO1, generate a 1.5 MHz SYSREF (divide by 2048), output a 12 MHz clock (divide by 256)
-to the FPGA, and output 192 MHz to the PLLs, running at 9 GHz with a divide by 46.875 to lock and 24 to get 375 MHz.
-This obviously requires using the SYNC outputs to synchronize the PLLs as well.
+HTG-ZRF-HH you can use a 3072 MHz VCO1, generate a 1.5 MHz SYSREF (divide by 2048), and output a 24 MHz clock to the
+PLLs and the FPGA. In the FPGA, the 24 MHz clock generates a 75 MHz and 375 MHz clock: the 75 MHz clock captures
+SYSREF and then it is resynced to the 375 MHz. In the LMX PLLs, the VCO runs at 9600 MHz and generates a 600 MHz
+output (divide by 16). This obviously requires using the SYNC outputs to synchronize the PLLs as well, __but see below__.
 
 In TICS Pro, you need to go to the "SYNC/SYSREF" page and make sure the "SYSREF Distribution Path" (output of SYSREF_MUX)
 is "SYSREF continuous," and you also need to make sure SYSREF_PD and SYSREF_GBL_PD are both __unchecked__. Then,
 you can go to "Clock Outputs" and change the selected clock to SYSREF instead of "Device Clock."
 
 You can change SYSREF Divider on either the SYNC or SYSREF page.
+
+### Synchronizing the PLLs
+
+The LMX PLLs don't phase lock the divider to the input oscillator for some inane reason, so in order for them to synchronize,
+you need to put them in "sync mode" which puts the channel divider in the VCO feedback loop.
+
+This puts lots of restrictions on the VCO and output frequencies. Realistically the only *practical* way for it to work
+on the HTG (and ZCU111) - because they're __jerks__ -  is for the output frequency to be an integer multiple of the input to the
+LMX. This puts it in "Category 1/2" in the [datasheet](https://www.ti.com/lit/ds/symlink/lmx2594.pdf).
+
+In the case of taking a 24 MHz input, boosting to 9600 MHz, and generating a 600 MHz output, this places it in "category 2" meaning
+that it requires a SYNC toggle. The SYNC signals come from the LMK, and they __cannot__ be continuous outputs: a SYNC signal
+forces the counters into reset, so if it is constantly running the PLL will not lock. Instead, you need to
+
+1. Program the LMK with the SYNC outputs (CLKout11_P/N and CLKout13_P) in *power down* mode.
+2. Program the LMX chips.
+3. Turn ON the LMK SYNC outputs in CMOS Norm/Norm mode.
+4. Turn OFF the LMK SYNC outputs again.
