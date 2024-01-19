@@ -45,7 +45,7 @@ forces the counters into reset, so if it is constantly running the PLL will not 
 3. Turn ON the LMK SYNC outputs in CMOS Norm/Norm mode.
 4. Turn OFF the LMK SYNC outputs again.
 
-## ZCU111
+## ZCU111 @ 3 GSa/s (exact)
 
 The ZCU111 uses an LMK04208, which __does not__ have the SYSREF path with the larger divider range, but __does__
 have the capability of inserting a divider for the VCO before the clock distribution. This allows us to get the
@@ -56,3 +56,5 @@ giving a clock distribution of 1536 MHz and a VCO of 3072 MHz. We then output a 
 LMX and FPGAs (divide by 64). Again, as with the HTG boards, the SYNC outputs need to be programmed __off__ to begin with, and then
 temporarily turned on to force the LMX chips to align.
 
+Note that synchronizing the LMX chips is in general necessary, and without this, the outputs will vary in phase quantized by
+the VCO period.
