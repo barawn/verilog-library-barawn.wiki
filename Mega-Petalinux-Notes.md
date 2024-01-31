@@ -71,4 +71,28 @@ So this is basically what you need for starting out with a clean Petalinux proje
 1. Create a minimal Vivado project with a block diagram containing the PS and basically nothing else. Configure the PS as needed, with peripherals, pin support, DDR, etc. Build it and export the hardware (with bitstream if you actually need the PL for anything, even for like EMIO)
 2. Create a Petalinux project based on that XSA via ``petalinux-create -t project -n <name> --template zynqMP`` and then ``petalinux-config -p <name> --get-hw-description <path-to-xsa> --silentconfig``. No, you're not done yet, don't try to build it.
 3. Update the system-user.dtsi base device tree and add any platform devices on your board. If you're running Linux it's probably easier to use Linux drivers for I2C devices rather than trying to handle them yourself. Sooo many I2C devices already have kernel drivers. The base system-user.dtsi is in ``project-spec/meta-user/recipes-bsp/device-tree/files/``.
-4. __Actually__ configure stuff by entering the directory (``cd <name>; petalinux-config``). You probably also need to configure the kernel via ``petalinux-config -c kernel`` to make sure you have the drivers for the devices you added in step 3.
+4. For some __inane__ reason, you also have to create the fixed clocks which feed the PS GTRs and hook them up to the PS GTR. IF you don't do this, the DisplayPort driver will die with
+```
+[    5.024603] xilinx-psgtr fd400000.phy: Invalid reference clock number 2
+[    5.031214] zynqmp-display fd4a0000.display: failed to get PHY lane 0
+[    5.037687] zynqmp-display: probe of fd4a0000.display failed with error -22
+```
+Fixed clocks go in the root node and look like
+```
+	ref48: ref48M {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <48000000>;
+	};
+```
+Then you hook them up to the PS GTR like
+```
+&psgtr {
+	status = "okay";
+	/* usb3, dp */
+	clocks = <&si5335_0>, <&si5335_1>;
+	clock-names = "ref0", "ref1";
+};
+```
+The "ref0", "ref1" names here aren't arbitrary, they refer to which GTR reference clock they're hooked to: ref0, ref1, ref2, or ref3. 
+5. __Actually__ configure stuff by entering the directory (``cd <name>; petalinux-config``). You probably also need to configure the kernel via ``petalinux-config -c kernel`` to make sure you have the drivers for the devices you added in step 3.
