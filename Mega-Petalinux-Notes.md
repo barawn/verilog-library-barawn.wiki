@@ -2,6 +2,16 @@
 
 Petalinux is __just__ a tad bit underdocumented, so this notes page is an unorganized "WTF is going on" list.
 
+## Device tree syntax errors
+
+When adding a new device to a device tree, the syntax is
+```
+label: name@address {
+   // stuff
+};
+```
+The label allows you to reference the node elsewhere (e.g. &label). The _most common_ screwup I do is to put a space between the label and the colon. There _is no space allowed_ between "label" and ":".
+
 ## ZynqMP pinctrl device tree bindings
 
 Device tree bindings for Zynq Ultrascale (zynqmp) pinctrl are totally bizarre. To select a "pin group" that a function corresponds to you need to dig through the PMU firmware for the definitions here:
