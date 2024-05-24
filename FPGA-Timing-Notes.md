@@ -18,3 +18,57 @@ Figuring out the VCO frequency directly from the MMCM device instantiation is ju
 ```
 VCO = clock input freq * CLKFBOUT_MULT_F / DIVCLK_DIVIDE
 ```
+
+# Crossing between synchronous domains of different frequencies
+
+FPGAs have _lots_ of clocks, so you shouldn't be afraid of hopping clock domains if it makes resource usage easier. But in order to pass
+data between synchronous domains without FIFOs, you need to have a "hop buffer" along with phase tracking.
+
+Consider 2 clocks at a 4:3 relationship: say clock A is 100 MHz, and clock B is 133 MHz. If you have 8x data/clock in A, you'll have
+6x data in clock B (hence the resource usage savings). In order to transfer that data over, you need a hop buffer of width data_width*(LCM(tA,tB)/tA), where tA/tB are the clock periods. So here, 24x data (since data width is 8, and the LCM of the two periods is 30 ns, divided by 10 is 3). And you also need to know the phase of each clock: here, the common period is 30 ns, so there are 3 phases in A (PA=0,1,2) and 4 phases in B (PB=0,1,2,3).
+
+The timings of those phases (in our example) occur at PA = 0, 10, 20 ns, and PB=0, 7.5, 15, 22.5 ns.
+
+You use those phase tracking registers as clock enables to define the launch and capture clocks for the data: for instance, in this
+example, you launch data at PA = 1, and capture at PB = 5 (the next sequence's PB=1). Each launch/capture has slightly different timing but
+because the overall period is 3*tA (or 4*tB), the setup/hold windows are very generous.
+
+To get Vivado to do this, the key is to understand the utter bullcrap that is "set_multicycle_path." Ignore everything that you think from the
+name of that command. What "set_multicycle_path" does is _move the launch and capture clocks_. Which is _exactly_ what we want.
+
+However, you need to remember that Vivado aligns clocks at the **worst-case** alignment. The worst case **setup** alignment going from A to B is
+"launch at 20 ns" and "capture at 22.5 ns". Vivado will realign that to "launch at 0" and "capture at 22.5". The worst case **hold** alignment
+going from A to B is "launch at 0 ns and capture at 0 ns."
+
+So for instance, in the full example we have a timing diagram of (here A=ACLK, B=MEMCLK):
+
+![sequenced_buffer](https://github.com/barawn/verilog-library-barawn/assets/6410275/a6cdd226-2a91-4de6-b99e-baf7f070dd15)
+
+* A launches 8x data at PA 0, 1, and 2 - call them A[7:0], B[7:0], C[7:0].
+* B captures 6x data at PB 0, 1, 2, 3. B captures B[5:0] at 0, B[7:6] and C[3:0] at 1, A[1:0] and C[7:4] at 2, and A[7:2] at 3.
+
+To deal with the "Vivado alignment", note that what Vivado calls "t=0" occurs at PA 2 (and the next edge of B is PB 3). So if we call
+these PA 0S/1S/2S and PB 0S/1S/2S/3S, we just have to "add 1" (modulo 3 and 4) from our phases to get "Vivado setup phases." Because the
+worst-case hold alignment is the same as our normal alignment, we don't have to do anything there.
+
+So now if we consider B[5:0], this is _launched_ at PA 1 (PA 2S) and captured at PB 0 (PB 1S). We therefore need to "move ahead" the launch clock by 2,
+and "move ahead" the capture clock by 5 (because we need the capture clock after the launch clock, so we move it into the next 4 clock sequence).
+
+However, this movement now screws up the hold check, because in the hold check alignment (which is identical to our alignment) it now launches at PA 2 and captures at PB 5. We therefore need to move the launch edge back to PA 1, and capture edge back to PB 0.
+
+```
+# move setup launch forward 2 source clocks
+set_multicycle_path -setup -begin -from [get_cells $sync_xfr_srcB0] -to [get_cells $sync_xfr_dst] 2
+# move setup capture forward 5 destination clocks
+set_multicycle_path -setup -end -from [get_cells $sync_xfr_srcB0] -to [get_cells $sync_xfr_dst] 5
+# move hold launch back 1 source clock
+set_multicycle_path -hold -start -from [get_cells $sync_xfr_srcB0] -to [get_cells $sync_xfr_dst] 1
+# move hold capture back 5
+set_multicycle_path -hold -end -from [get_cells $sync_xfr_srcB0] -to [get_cells $sync_xfr_dst] 5
+```
+
+The math here is:
+* We start with launch at t=0, capture at t=2.5 ns (closest alignment) for a setup check, and launch at t=0, capture at t=0 for a hold check.
+* We move the launch clock forward 20 ns for both setup and hold
+* We move the capture clock forward 37.5 ns for both setup and hold. Setup is now launch at 20 ns, capture at 40 ns (correct), but hold is launch at 20 ns, capture at 37.5 ns (very wrong).
+* We move launch back 10 ns and capture clock back 37.5. Hold is now launch at 10 ns, and capture at 7.5 ns (correct).
