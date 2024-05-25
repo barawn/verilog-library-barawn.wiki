@@ -19,6 +19,29 @@ Figuring out the VCO frequency directly from the MMCM device instantiation is ju
 VCO = clock input freq * CLKFBOUT_MULT_F / DIVCLK_DIVIDE
 ```
 
+# Phase tracking registers between synchronous domains
+
+In order to do proper timing between two synchronous domains of different frequencies, you have to know the phase relationship
+between the two domains - you have to create _phase tracking registers_ to ensure that the two clock domains know what the
+other domains are doing.
+
+Note that these phase tracking registers don't have to be global, you can create local copies of them wherever you cross
+domains. It's only a few registers so it might make sense to do this rather than rely on Vivado replicating them.
+
+Consider a simple case: clock A, and clock B which is "N" times clock A. Transfering data from A to B could just be done
+by capturing directly, but you would have to hold the data in the B (fast) domain for N clocks to ensure it's captured in
+the A (slow) domain, and for the reverse (slow to fast) you would not know exactly when "new" data shows up, leading to
+a clock uncertainty. This can be avoided if clock B knows "when" clock A is about to clock and when it has just clocked.
+
+How do we do this? Simple.
+
+1. Create a toggling flipflop in the slower clock domain. If the two clocks do not have an integer relationship, create
+a _new_ domain which has a period that is the LCM of the 2 clock domain periods, and create a toggling flipflop in that domain.
+2. Capture the toggling flipflop in the fast clock domain(s). The change in this toggle tells you when the slower domain changed.
+3. Delay the detection of that toggle by the appropriate number of clocks to be a flag indicating when the slow domain either
+has changed or is about to change. Generally it's better to do the _latter_ (indicate that it's about to change) because
+"has changed" is always only 1 clock later.
+
 # Crossing between synchronous domains of different frequencies
 
 FPGAs have _lots_ of clocks, so you shouldn't be afraid of hopping clock domains if it makes resource usage easier. But in order to pass
