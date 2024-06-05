@@ -106,3 +106,7 @@ Then you hook them up to the PS GTR like
 ```
 The "ref0", "ref1" names here aren't arbitrary, they refer to which GTR reference clock they're hooked to: ref0, ref1, ref2, or ref3. 
 5. __Actually__ configure stuff by entering the directory (``cd <name>; petalinux-config``). You probably also need to configure the kernel via ``petalinux-config -c kernel`` to make sure you have the drivers for the devices you added in step 3.
+
+# Build the BSP
+
+https://indico.cern.ch/event/952288/contributions/4033881/attachments/2116542/3561511/2020-10-06_Creating_a_BSP_for_PetaLinux.pdf
