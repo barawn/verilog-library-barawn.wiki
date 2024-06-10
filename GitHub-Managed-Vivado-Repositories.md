@@ -31,7 +31,11 @@ The basic ideas behind GitHub managed repositories are:
 2. Open Vivado, or if it's already open, close the current project to get to the "welcome screen."
 3. In the Tcl console, change directories to where you cloned the repository (``cd path/to/repo``).
 4. Source the setup script, typically a Tcl file with the same name as the repository. This creates an _empty project_ and opens it.
-5. **Close the project**, and then open it again (it should be top in the Recent Projects window now). This will take _a while_ since all of the files are being added in. This is a one-time setup.
+
+**Note:** the next step should no longer be necessary for project creation scripts which auto-source the project_init.tcl at the end.
+You will know if this step is needed if step 4 completes quickly and the project is _empty_ of source files.
+
+5. Click the Tcl console table in Vivado, and in the entry window (where it says "Type a Tcl command here") type "source project_init.tcl". This will then take some time as it adds all of the files to the project. Note that previously this step was "close and reopen the project," but you should not do this as it can blow away the source tracking files. If you did this and the source tracking files are all empty, close Vivado and checkout all the ".txt" files in the top directory.
 
 The project is now recreated. Building the project is the same as any other Vivado project. The first build will take quite some time as all of the IP files and block diagrams have to be rebuilt.
 
