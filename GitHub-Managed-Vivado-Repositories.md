@@ -30,7 +30,7 @@ The basic ideas behind GitHub managed repositories are:
 1. Clone the repository. Make sure to do it recursively as submodules are very common (``git clone --recursive``).
 2. Open Vivado, or if it's already open, close the current project to get to the "welcome screen."
 3. In the Tcl console, change directories to where you cloned the repository (``cd path/to/repo``).
-4. Source the setup script, typically a Tcl file with the same name as the repository. This creates an _empty project_ and opens it.
+4. Source the setup script, typically a Tcl file with the same name as the repository. This creates an _empty project_ and opens it - and with the most recent project creation script, runs the project_init.tcl file to reload all of the sources.
 
 **Note:** the next step should no longer be necessary for project creation scripts which auto-source the project_init.tcl at the end.
 You will know if this step is needed if step 4 completes quickly and the project is _empty_ of source files.
