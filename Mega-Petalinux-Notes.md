@@ -107,6 +107,22 @@ Then you hook them up to the PS GTR like
 The "ref0", "ref1" names here aren't arbitrary, they refer to which GTR reference clock they're hooked to: ref0, ref1, ref2, or ref3. 
 5. __Actually__ configure stuff by entering the directory (``cd <name>; petalinux-config``). You probably also need to configure the kernel via ``petalinux-config -c kernel`` to make sure you have the drivers for the devices you added in step 3.
 
+## Turn on FPGA manager and debugfs support
+
+The "FPGA manager" framework in Linux requires debugfs support if you want to read back the image, so make sure to enable CONFIG_MGR_DEBUG_FS.
+See the later section on the dopestick limitations regarding bitstream readback on Zynq devices and the fix.
+
 # Build the BSP
 
 https://indico.cern.ch/event/952288/contributions/4033881/attachments/2116542/3561511/2020-10-06_Creating_a_BSP_for_PetaLinux.pdf
+
+# Zynq device Bitstream Readback
+
+Zynq devices can readback configuration frames Very Fast through the PCAP interface, but stupidly the PM firmware by default __only 
+allows full readback__. Which is impressively stupid if all you want to do is read back a specific BRAM (which is amazingly useful),
+since it will take multiple seconds.
+
+In order to change this in PetaLinux, you need to patch both the PMU firmware and the Xilinx driver for the fpga-mgr framework
+(as well as enable debugfs for the fpga-mgr). There's the beginning of a patchset here:
+
+https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/partial_readback
