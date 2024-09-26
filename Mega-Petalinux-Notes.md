@@ -12,6 +12,21 @@ label: name@address {
 ```
 The label allows you to reference the node elsewhere (e.g. &label). The _most common_ screwup I do is to put a space between the label and the colon. There _is no space allowed_ between "label" and ":".
 
+### Figuring out what the final device tree looks like
+
+The final device tree with all of the includes merged isn't ever included anywhere. There's a hack to preserve it - in ``project-spec/meta-user/recipes-bsp/device-tree/device-tree.bbappend``, add
+
+```
+do_install:append() {
+   for PP in *.dts.pp; do
+       sed -e '/^#/d' < ${B}/${PP} > ${TOPDIR}/${PP}
+   done
+}
+```
+You'll then get ``system-top.dts.pp`` in the ``build/`` directory after the build.
+
+
+
 ## ZynqMP pinctrl device tree bindings
 
 Device tree bindings for Zynq Ultrascale (zynqmp) pinctrl are totally bizarre. To select a "pin group" that a function corresponds to you need to dig through the PMU firmware for the definitions here:
