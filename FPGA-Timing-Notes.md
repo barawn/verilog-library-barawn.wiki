@@ -95,3 +95,16 @@ The math here is:
 * We move the launch clock forward 20 ns for both setup and hold
 * We move the capture clock forward 37.5 ns for both setup and hold. Setup is now launch at 20 ns, capture at 40 ns (correct), but hold is launch at 20 ns, capture at 37.5 ns (very wrong).
 * We move launch back 10 ns and capture clock back 37.5. Hold is now launch at 10 ns, and capture at 7.5 ns (correct).
+
+# Changing LUT INITs post-routing - preventing timing issues
+
+The router is frustratingly smart enough to recognize when LUTs are pointless. So if a LUT's INIT value is all zeros (never set the output) or 
+all ones (always set the output) the timing path between the inputs and outputs goes away. It's even smart enough to recognize when a 
+specific __input__ is unused, too.
+
+The main problem with this is that it often won't hold fix those paths if it thinks they're not timed. So even if you've got plenty of timing
+margin, the device will still fail because the route needs to be longer.
+
+This is a problem if you plan on changing the INIT values in a post-route script for some reason. So instead, set the INIT
+value to either 1 (only set if all inputs are zero) or only the high bit (only set if all inputs are one). Then the router will recognize
+that it has to time all of those inputs, and when you swap the INIT later, the device will still pass timing.
