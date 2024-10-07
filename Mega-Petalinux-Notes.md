@@ -144,5 +144,10 @@ https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/partial_r
 
 # U-Boot Notes
 
+### sf commands
+
 The version of PetaLinux in 2022.1 at least requires sf erase to have lengths which are multiples of the sector size, it won't
 pad them. It'll give you an Error -22 (Invalid Argument) if you try to pass it a length that isn't a multiple.
+
+The sf commands want lengths __in hexadecimal__! __Make sure__ they are hex - they'll interpret decimal characters as hex
+and you'll write MUCH MUCH MORE than you wanted.
