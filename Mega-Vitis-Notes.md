@@ -34,4 +34,13 @@ If you search for this, you'll find lots of cryptic random hex character command
 
 Note that "SD1 LS" is not "low speed," it's "level shift."
 
-After running the ``mwr`` command, ``rst -system`` will kick things through the BootROM with the new configuration. Note that xsct wants to be targeting the PSU when it does this, so you connect, then target the PSU.
+If you are in a __different__ boot mode other than JTAG, you can still force a new boot mode - however, you need to reset the
+MultiBoot system first via:
+
+* ``mwr 0xffca0010 0x0`` : reset MultiBoot to ZERO
+
+After running the ``mwr`` command(s), ``rst -system`` will kick things through the BootROM with the new configuration. Note that xsct wants to be targeting the PSU when it does this, so you connect, then target the PSU.
+
+If your new boot target actually worked, you will see a ``Reset Catch`` immediately after ``rst -system``, because the boot process
+successfully found a configuration and then attempted to start the boot process, triggering the Reset at the debugger. You can then
+execute ``con`` (continue) to have the boot process continue.
