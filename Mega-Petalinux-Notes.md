@@ -141,3 +141,8 @@ In order to change this in PetaLinux, you need to patch both the PMU firmware an
 (as well as enable debugfs for the fpga-mgr). There's the beginning of a patchset here:
 
 https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/partial_readback
+
+# U-Boot Notes
+
+The version of PetaLinux in 2022.1 at least requires sf erase to have lengths which are multiples of the sector size, it won't
+pad them. It'll give you an Error -22 (Invalid Argument) if you try to pass it a length that isn't a multiple.
