@@ -142,6 +142,19 @@ In order to change this in PetaLinux, you need to patch both the PMU firmware an
 
 https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/partial_readback
 
+# Zynq nvmem (EFUSE/PS DNA/etc.) readback
+
+You can read the EFUSE values/PS DNA/SoC revision in PetaLinux through the nvmem driver, but you need
+to enable access to them in the PMU firmware. Patchset here:
+
+https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/efuse-access
+
+# Cleaning up and rebuilding a component
+
+```
+petalinux-build -c <component> -x cleansstate
+```
+
 # U-Boot Notes
 
 ### sf commands
