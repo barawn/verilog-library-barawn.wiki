@@ -155,6 +155,20 @@ https://github.com/barawn/verilog-library-barawn/tree/master/petalinux/efuse-acc
 petalinux-build -c <component> -x cleansstate
 ```
 
+# Modifying/finishing a component
+
+``
+petalinux-devtool modify <component>
+(do changes in work directory, git commit to local repo when complete so it can create a patch)
+petalinux-devtool finish <component> /absolute/path/to/project-spec/meta-user/
+```
+
+# Magic Yocto crap
+
+PetaLinux hides the Yocto tools from you, but you can get them back by copying a ``bitbake-env`` file
+under ``project-spec`` and sourcing it when needed. ``bitbake-env`` is located under the ``petalinux/``
+directory in this repository.
+
 # U-Boot Notes
 
 ### sf commands
