@@ -157,9 +157,11 @@ petalinux-build -c <component> -x cleansstate
 
 # Modifying/finishing a component
 
-``
+```
 petalinux-devtool modify <component>
+```
 (do changes in work directory, git commit to local repo when complete so it can create a patch)
+```
 petalinux-devtool finish <component> /absolute/path/to/project-spec/meta-user/
 ```
 
