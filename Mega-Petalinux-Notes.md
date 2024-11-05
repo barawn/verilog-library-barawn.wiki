@@ -165,6 +165,14 @@ petalinux-devtool modify <component>
 petalinux-devtool finish <component> /absolute/path/to/project-spec/meta-user/
 ```
 
+## 2022.1 (and others?) FSBL bug
+
+At least in 2022.1, petalinux-devtool __does not__ create a working recipe for FSBL patching! Instead, you need
+to go to the ``project-spec/meta-user/recipes-bsp/embeddedsw/`` directory, move the patch from the ``fsbl-firmware``
+subdirectory to the ``files`` directory, and make the ``fsbl-firmware_%.bbappend`` file look like the 2022.1+
+example [here](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/18842475/PetaLinux+Yocto+Tips#PetaLinuxYoctoTips-HowtoPatchtheFSBLinaPetaLinuxProject)
+
+
 # Magic Yocto crap
 
 PetaLinux hides the Yocto tools from you, but you can get them back by copying a ``bitbake-env`` file
