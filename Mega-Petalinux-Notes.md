@@ -181,6 +181,11 @@ directory in this repository.
 
 # U-Boot Notes
 
+### Ethernet MAC address from I2C EEPROM
+
+A lot of boards have a MAC address buried in an EEPROM, since you can just buy them from Microchip.
+See [here](https://adaptivesupport.amd.com/s/question/0D54U00006RwN3VSAV/petalinux-20222-get-mac-address-from-eeprom-on-ultrascale-fpga?language=en_US) for a hack-and-a-half way of doing it via u-boot commands.
+
 ### sf commands
 
 The version of PetaLinux in 2022.1 at least requires sf erase to have lengths which are multiples of the sector size, it won't
