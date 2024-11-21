@@ -85,6 +85,31 @@ The most common things to add are:
 
 If the board is capable of running SD cards at 1.8V, only the first line might be needed.
 
+# FPGA Manager (or fpgautil) suddenly takes forever to load firmware
+
+[This link](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/18841847/Solution+ZynqMP+PL+Programming) has a cryptic message
+hidden:
+
+```
+If the user tries to load the un-aligned bit/bin file the PL configuration takes a longer time when compared with aligned(word-aligned) bit/bin files.
+```
+
+without mentioning
+1. what alignment here means ('word' does not properly specify a size!)
+2. what __longer time__ means
+3. how to align it
+
+__word__ typically means the natural unit of size for an architecture, so you might guess maybe it's 64-bit here. Maybe it's
+32-bit though, which is what it often is. Or you might guess that it's 16-bit, since words are 16-bit in x86 since that's what
+the original architecture was (hence word/dword/qword in assembly). It's actually 32-bit because it's the size unit for the __MicroBlaze processor__ in the PMU which __actually__ loads the firmware.
+
+And __longer time__ here means **100x** longer!
+
+As far as I know the ``bin`` file should always be aligned, because it's a sequence of 32-bit instructions going to the
+configuration engine. But the ``bit`` file is __not__ always aligned, because it has a non fixed length header.
+There is a 2023 patch to fix this in the fpga manager framework, and there's a backport of that patch in the
+``petalinux/`` directory.
+
 # Petalinux New Board To-Do
 
 Because Petalinux hides so much behind BSPs and automatic 'hidden fixes' in Yocto, with a new board it's really hard to figure
