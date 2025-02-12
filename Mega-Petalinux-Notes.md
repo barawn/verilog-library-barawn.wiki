@@ -59,7 +59,7 @@ In the device tree, if you need to refer to a GPIO, there are usually one of two
 2. For interrupts, two properties specifying parent, then index and type. Like interrupt-parent = <&gpio>, interrupt = <2 IRQ_TYPE_LEVEL_LOW>.
 
 The number specified there is the index. For MIO pins it's just the MIO number. For EMIO pins, you add the max MIO pin
-to the EMIO number
+to the EMIO number. To use the macros for IRQ_TYPE_LEVEL_LOW, you need to ``#include "include/dt-bindings/interrupt-controller/irq.h``
 
 ## SD Card Issues
 
