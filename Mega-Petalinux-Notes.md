@@ -49,6 +49,18 @@ but you **have to include the header** which is not shown here, or else the DTC 
 
 This is shown in the example of the "xlnx,zynqmp-pinctrl.yaml" file but I haven't seen it elsewhere.
 
+## GPIO references - MIO and EMIO
+
+In the device tree, if you need to refer to a GPIO, there are usually one of two ways to do it.
+
+1. A single "two-cell" property with the parent, pin, and flags. Like gpio = <&gpio 34 0>. [Documentation](https://www.kernel.org/doc/Documentation/devicetree/bindings/gpio/gpio.txt) specifies the flags - they're listed as
+"optional standard bitfield specifies" but Xilinx follows that standard.
+
+2. For interrupts, two properties specifying parent, then index and type. Like interrupt-parent = <&gpio>, interrupt = <2 IRQ_TYPE_LEVEL_LOW>.
+
+The number specified there is the index. For MIO pins it's just the MIO number. For EMIO pins, you add the max MIO pin
+to the EMIO number
+
 ## SD Card Issues
 
 The SD card controller in the Zynq can be configured in a number of different ways, and the device tree generator doesn't always detect
