@@ -28,3 +28,7 @@ Note that the section on ES_SDATA_MASK in that article is just wrong: see p.224 
 12. ``RMW`` 0x3C bits [15:10] = 6'h0.
 
 Then repeat from step 7 with a new vertical and horizontal offset.
+
+## Waveform view
+
+https://adamwalker.github.io/Xilinx-Transceiver-Waveforms/
